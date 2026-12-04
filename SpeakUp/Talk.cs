@@ -48,10 +48,15 @@ namespace SpeakUp
             
             if (SpeakUpSettings.sameRegionRestriction)
             {
-                Map map = Initiator.Map;
-                if (map == null) return;
-                if (RegionAndRoomQuery.DistirctAtFast(Initiator.Position, map, RegionType.Normal) != RegionAndRoomQuery.DistirctAtFast(Recipient.Position, map, RegionType.Normal) && 
-                    Initiator.Position.DistanceTo(Recipient.Position) >= 14f) return;
+                // Old log entries are re-resolved whenever the Social tab is drawn, so either pawn
+                // may since have left the map (caravan, death, world pawn). Bail out instead of
+                // querying a region grid with a position that does not belong to it.
+                Pawn initiator = Initiator, recipient = Recipient;
+                if (initiator == null || recipient == null || !initiator.Spawned || !recipient.Spawned) return;
+                Map map = initiator.Map;
+                if (map == null || recipient.Map != map) return;
+                if (RegionAndRoomQuery.DistirctAtFast(initiator.Position, map, RegionType.Normal) != RegionAndRoomQuery.DistirctAtFast(recipient.Position, map, RegionType.Normal) &&
+                    initiator.Position.DistanceTo(recipient.Position) >= 14f) return;
             }
              
             if (remainingReplies > 0)
